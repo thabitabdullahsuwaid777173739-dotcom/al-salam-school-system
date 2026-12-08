@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>نظام إدارة مدرسة السلام الأهلية — نسخة العرض (Demo)</title>
+<style>
+  :root {
+    --primary: #0f3d3e;
+    --accent: #b45309;
+    --success: #15803d;
+    --danger: #b91c1c;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: #0f172a; }
+  header {
+    background: linear-gradient(135deg, #0f3d3e, #115e59);
+    color: #fff;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 18px; }
+  .badge { background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px; font-size: 12px; }
+  .container { max-width: 1100px; margin: 18px auto; padding: 0 14px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--primary);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .card h2 { margin-top: 0; font-size: 16px; color: var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+  input, select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    background: #fff;
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-gold { background: var(--accent); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid var(--border); padding: 8px; text-align: center; }
+  th { background: #0f3d3e; color: #fff; }
+  .hidden { display: none; }
+  .banner {
+    background: #dcfce7;
+    color: #14532d;
+    border: 1px solid #86efac;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    font-weight: 700;
+    display: none;
+  }
+  .role-bar {
+    background: #ecfeff;
+    border: 1px solid #a5f3fc;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🏫 نظام إدارة مدرسة السلام الأهلية — نسخة العرض (GitHub Demo)</h1>
+    <div style="font-size:12px;opacity:.85;margin-top:4px;">نسخة تجريبية آمنة خالية من البيانات الشخصية وكلمات المرور لأغراض التقييم والمنح الدراسية</div>
+  </div>
+  <span class="badge">RBAC • Firebase • Google Apps Script</span>
+</header>
+
+<div class="container">
+  <div id="statusBanner" class="banner"></div>
+
+  <div class="role-bar">
+    <div><strong>🔐 محاكاة الدور النشط (عزل الصلاحيات):</strong></div>
+    <select id="activeRole" style="max-width:260px;" onchange="applyRolePermissions()">
+      <option value="accountant">المحاسب المالي (صلاحية التعديل المالي)</option>
+      <option value="principal">مدير المدرسة (إدارة الدرجات والأقفال)</option>
+      <option value="teacher">معلم (رصد الحضور والدرجات فقط)</option>
+    </select>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchTab('tab-attendance', this)">🕘 الحضور التلقائي (9:00 صباحاً)</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab-grades', this)">📊 الدرجات وقفل الفترات</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab-finance', this)">💰 المحاسبة المالية المعزولة</button>
+  </div>
+
+  <!-- 1. الحضور وإشعارات 9:00 صباحاً -->
+  <div id="tab-attendance" class="card">
+    <h2>🕘 سجل الحضور اليومي وإشعارات واتساب الآلية (9:00 AM)</h2>
+    <div class="grid">
+      <div>
+        <label>اسم الطالب (تجريبي)</label>
+        <input type="text" id="attStudent" value="طالب تجريبي 1" />
+      </div>
+      <div>
+        <label>الحالة</label>
+        <select id="attStatus">
+          <option value="حاضر">حاضر ✅</option>
+          <option value="غائب">غائب (إرسال إشعار واتساب) ⚠️</option>
+          <option value="متأخر">متأخر ⏱️</option>
+        </select>
+      </div>
+      <div>
+        <label>هاتف ولي الأمر (تجريبي)</label>
+        <input type="text" id="attPhone" value="967777000101" />
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <button type="button" class="btn btn-success" onclick="recordAttendance()">💾 تسجيل الحضور ومحاكاة الإشعار</button>
+    </div>
+    <table>
+      <thead><tr><th>الطالب</th><th>الحالة</th><th>هاتف ولي الأمر</th><th>حالة إشعار 9:00 صباحاً</th></tr></thead>
+      <tbody id="attendanceBody"></tbody>
+    </table>
+  </div>
+
+  <!-- 2. الدرجات وقفل الفترات -->
+  <div id="tab-grades" class="card hidden">
+    <h2>📊 كشف الدرجات والتحكم بقفل فترات الرصد</h2>
+    <div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" id="lockBtn" class="btn btn-gold" onclick="toggleGradeLock()">🔒 قفل فترة الرصد (للمدير فقط)</button>
+      <span id="lockStatus" style="font-weight:700;color:#15803d;">الحالة: الرصد مفتوح</span>
+    </div>
+    <table>
+      <thead><tr><th>م</th><th>اسم الطالب</th><th>الصف</th><th>أعمال الفصل</th><th>النهائي</th><th>المجموع</th></tr></thead>
+      <tbody id="gradesBody"></tbody>
+    </table>
+  </div>
+
+  <!-- 3. المحاسبة المالية المعزولة -->
+  <div id="tab-finance" class="card hidden">
+    <h2>💰 الدفتر المالي وسندات القبض (مقتصر على المحاسب المالي)</h2>
+    <div id="financeLockNotice" style="color:#b91c1c;font-weight:700;margin-bottom:10px;display:none;">
+      ⛔ التعديل المالي محجوب — هذا القسم مفتوح للعرض فقط ومقتصر تعديله على (المحاسب المالي).
+    </div>
+    <div id="financeForm" class="grid">
+      <div>
+        <label>اسم الطالب</label>
+        <input type="text" id="finStudent" placeholder="طالب تجريبي 1" />
+      </div>
+      <div>
+        <label>نوع العملية</label>
+        <select id="finType">
+          <option>سند قبض رسوم دراسية</option>
+          <option>سند قبض كتب وزي</option>
+        </select>
+      </div>
+      <div>
+        <label>المبلغ (ريال)</label>
+        <input type="number" id="finAmount" value="15000" />
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <button type="button" id="finSaveBtn" class="btn btn-primary" onclick="addFinanceRecord()">💾 تسجيل السند المالي</button>
+    </div>
+    <table>
+      <thead><tr><th>الطالب</th><th>البيان</th><th>المبلغ</th></tr></thead>
+      <tbody id="financeBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const DEMO_ENDPOINTS = {
+    firebaseUrl: "https://YOUR-PROJECT-ID-default-rtdb.firebaseio.com/alsalam-demo.json",
+    gasDailyTrigger: "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec"
+  };
+
+  let gradingLocked = false;
+  const db = {
+    attendance: [
+      { student: "طالب تجريبي 1", status: "حاضر", phone: "967777000101", notify: "لا يلزم إشعار" },
+      { student: "طالب تجريبي 2", status: "غائب", phone: "967777000102", notify: "تمت جدولة واتساب 9:00 AM ✅" }
+    ],
+    grades: [
+      { name: "طالب تجريبي 1", cls: "الصف السادس - أ", term: 46, fin: 48 },
+      { name: "طالب تجريبي 2", cls: "الصف السادس - أ", term: 42, fin: 44 }
+    ],
+    finance: [
+      { student: "طالب تجريبي 1", type: "سند قبض رسوم دراسية", amount: 25000 }
+    ]
+  };
+
+  function showMsg(text) {
+    const el = document.getElementById("statusBanner");
+    el.textContent = text;
+    el.style.display = "block";
+    setTimeout(() => { el.style.display = "none"; }, 3500);
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function applyRolePermissions() {
+    const role = document.getElementById("activeRole").value;
+    const isAccountant = role === "accountant";
+    document.getElementById("financeForm").style.opacity = isAccountant ? "1" : "0.45";
+    document.getElementById("finSaveBtn").disabled = !isAccountant;
+    document.getElementById("financeLockNotice").style.display = isAccountant ? "none" : "block";
+    showMsg("🔐 تم تبديل الدور النشط وتطبيق قواعد عزل الصلاحيات.");
+  }
+
+  function recordAttendance() {
+    const student = document.getElementById("attStudent").value.trim() || "طالب تجريبي";
+    const status = document.getElementById("attStatus").value;
+    const phone = document.getElementById("attPhone").value.trim();
+    const notify = status === "غائب" ? "تمت جدولة واتساب 9:00 AM ✅" : "لا يلزم إشعار";
+    db.attendance.unshift({ student, status, phone, notify });
+    render();
+    showMsg("✅ تم تسجيل الحضور في السجل التجريبي.");
+  }
+
+  function toggleGradeLock() {
+    const role = document.getElementById("activeRole").value;
+    if (role !== "principal") {
+      showMsg("⚠️ قفل وفتح فترات الرصد مقتصر على (مدير المدرسة) فقط.");
+      return;
+    }
+    gradingLocked = !gradingLocked;
+    const st = document.getElementById("lockStatus");
+    st.textContent = gradingLocked ? "الحالة: الرصد مقفل 🔒" : "الحالة: الرصد مفتوح";
+    st.style.color = gradingLocked ? "#b91c1c" : "#15803d";
+    showMsg(gradingLocked ? "🔒 تم قفل فترة رصد الدرجات." : "🔓 تم فتح فترة رصد الدرجات.");
+  }
+
+  function addFinanceRecord() {
+    const student = document.getElementById("finStudent").value.trim() || "طالب تجريبي";
+    const type = document.getElementById("finType").value;
+    const amount = Number(document.getElementById("finAmount").value) || 0;
+    db.finance.unshift({ student, type, amount });
+    render();
+    showMsg("💰 تم تسجيل السند المالي في الدفتر المعزول.");
+  }
+
+  function render() {
+    document.getElementById("attendanceBody").innerHTML = db.attendance.map(a =>
+      `<tr><td>${a.student}</td><td>${a.status}</td><td>${a.phone}</td><td>${a.notify}</td></tr>`
+    ).join("");
+
+    document.getElementById("gradesBody").innerHTML = db.grades.map((g, i) =>
+      `<tr><td>${i + 1}</td><td>${g.name}</td><td>${g.cls}</td><td>${g.term}</td><td>${g.fin}</td><td><strong>${g.term + g.fin}</strong></td></tr>`
+    ).join("");
+
+    document.getElementById("financeBody").innerHTML = db.finance.map(f =>
+      `<tr><td>${f.student}</td><td>${f.type}</td><td><strong>${f.amount.toLocaleString()} ريال</strong></td></tr>`
+    ).join("");
+  }
+
+  render();
+  applyRolePermissions();
+</script>
+</body>
+</html>
