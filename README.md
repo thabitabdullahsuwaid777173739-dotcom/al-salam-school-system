@@ -2,7 +2,7 @@
 
 A comprehensive, role-based school management web and Android application engineered to digitize academic grading, financial accounting isolation, staff administration, and automated daily parent attendance notifications.
 
-> **Privacy & Security Notice:** This public repository is a sanitized **Demo Edition** prepared for academic scholarship and portfolio evaluation. All real student records, staff credentials, phone numbers, and live Firebase/Google Apps Script endpoints have been replaced with synthetic placeholder data.
+> **Privacy & Security Notice:** This public repository is a sanitized, lightweight **Demo Edition** prepared for academic scholarship and portfolio evaluation. The full production system—comprising **42+ modules and 300+ features**—is kept private, and all real student records, staff credentials, phone numbers, and live Firebase/Google Apps Script endpoints have been replaced with synthetic placeholder data.
 
 ---
 
